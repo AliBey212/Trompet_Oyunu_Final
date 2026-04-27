@@ -138,14 +138,16 @@ def test_rule3_attacker_loses_only_last_army_card():
     p0 = Player(id=0, name="P0", hand=[], frontlines=[a_front])
     p1 = Player(id=1, name="P1", hand=[], frontlines=[d_front])
     st = make_state(left=[C("4")], right=[], players=[p0, p1])
+    exile_before = len(st.exile_pile)
     ok, _ = _resolve_weak_attack(st, 0, "a1", 1, "d1")
     assert ok
     # Attacker keeps first 2 army cards, loses last (8)
     assert len(p0.frontlines[0].army) == 2
     assert [c.rank for c in p0.frontlines[0].army] == ["3", "5"]
-    # The lost "8" goes to exile (pushed onto pile, then defender draws from exile -> top is 8)
-    # Defender drew 1 card; should have card 8 in hand
-    assert any(c.rank == "8" for c in p1.hand)
+    # RULE 3: lost card LEAVES THE GAME (not added to exile pile)
+    assert len(st.exile_pile) == exile_before, "Saldıranın kayıp kartı sürgüne gitmemeli (oyundan çıkar)"
+    # Defender drew from left_deck, NOT from exile (since attacker's "8" doesn't exist in any pile)
+    assert all(c.rank != "8" for c in p1.hand), "Saldıranın kayıp kartı oyundan çıktığı için savunan o kartı çekemez"
 
 
 def test_rule3_defender_loses_all_army_commander_stays():
@@ -218,6 +220,7 @@ def test_rule4_super_destroys_defender_frontline_completely():
     p0 = Player(id=0, name="P0", hand=[], frontlines=[a_front])
     p1 = Player(id=1, name="P1", hand=[], frontlines=[d_front])
     st = make_state(left=[C("2"), C("3"), C("4")], players=[p0, p1])
+    exile_before = len(st.exile_pile)
     ok, _ = execute_super_attack(st, 0, "a1", 1, "d1")
     assert ok
     # Defender frontline destroyed entirely
@@ -226,6 +229,30 @@ def test_rule4_super_destroys_defender_frontline_completely():
     assert len(p0.frontlines) == 1
     assert p0.frontlines[0].commander.rank == "A"
     assert p0.frontlines[0].army == []
+    # RULE 4 KRITIK: Saldıranın ordusu SÜRGÜNE GİTMEZ - oyundan çıkar
+    assert len(st.exile_pile) == exile_before, \
+        "Süper saldırıda saldıranın ordusu sürgüne gitmemeli (oyundan çıkar/yok olur)"
+
+
+def test_rule4_super_attacker_army_does_not_go_to_exile():
+    """KRİTİK: Süper saldırıda saldıranın ordu kartları oyundan çıkar, sürgüne GİTMEZ."""
+    a_front = Frontline(id="a1", commander=C("K", "red"),
+                        army=[C("3", "red"), C("8", "red"), C("10", "red")])  # 21
+    d_front = Frontline(id="d1", commander=C("Q", "black"),
+                        army=[C("5", "black"), C("6", "black")])
+    p0 = Player(id=0, name="P0", hand=[], frontlines=[a_front])
+    p1 = Player(id=1, name="P1", hand=[], frontlines=[d_front])
+    # Sürgün boş başlasın
+    st = make_state(left=[C("2"), C("4")], right=[C("7"), C("9")],
+                    exile=[], players=[p0, p1])
+    execute_super_attack(st, 0, "a1", 1, "d1")
+    # Sürgün hala boş olmalı (saldıranın ordusu yok oldu, sürgüne gitmedi)
+    assert st.exile_pile == [], f"Sürgün boş olmalı ama: {[c.rank for c in st.exile_pile]}"
+    # Saldıran kartlarından (3, 8, 10) hiçbiri savunan eline geçmemeli (yok oldular)
+    attacker_lost_ranks = {"3", "8", "10"}
+    defender_hand_ranks = {c.rank for c in p1.hand}
+    assert not (attacker_lost_ranks & defender_hand_ranks), \
+        "Saldıranın yok olan kartları savunan eline geçmemeli"
 
 
 def test_rule4_super_does_not_cost_turn():

@@ -259,12 +259,13 @@ def _resolve_weak_attack(state: GameState, attacker_pid: int, source_fid: str,
     defender_front_idx = defender.frontlines.index(d_front)
     attacker_commander_rank = a_front.commander.rank
     defender_commander_rank = d_front.commander.rank
-    # Resolve weak attack:
-    #   - Attacker loses ONLY the last (newest) army card to exile.
-    #   - Defender loses ALL army cards (commander stays, frontline survives).
+    # Resolve weak attack (RULE 3):
+    #   - Attacker loses ONLY the last (newest) army card -> REMOVED FROM GAME (NOT exile).
+    #   - Defender loses ALL army cards -> REMOVED FROM GAME (commander stays, frontline survives).
     #   - If defender had no army cards, the commander itself is lost and the frontline is destroyed.
+    #   - Lost cards LEAVE THE GAME entirely; they do NOT enter the exile pile.
     attacker_loss = a_front.army.pop()
-    state.exile_pile.append(attacker_loss)
+    # NOTE: attacker_loss is intentionally NOT appended to exile_pile per official rules.
     defender_had_army = len(d_front.army) > 0
     if defender_had_army:
         lost_count = len(d_front.army)
@@ -280,7 +281,7 @@ def _resolve_weak_attack(state: GameState, attacker_pid: int, source_fid: str,
          attacker_commander_rank=attacker_commander_rank,
          defender_commander_rank=defender_commander_rank,
          defender_destroyed=defender_destroyed,
-         attacker_card_exiled=attacker_loss.to_dict())
+         attacker_card_removed=attacker_loss.to_dict())
     # Defender immediately draws lost_count cards (player choice in real game; here auto-priority)
     _auto_draw_for_defender(state, defender, lost_count)
     return True, ""
@@ -340,13 +341,14 @@ def execute_super_attack(state: GameState, attacker_pid: int, source_fid: str,
     attacker_commander_rank = a_front.commander.rank
     defender_commander_rank = d_front.commander.rank
     # Joker commander defender: only super attacks allowed -> super is ok.
-    # Resolve: defender's frontline destroyed entirely; attacker loses ALL army (commander stays).
+    # Resolve (RULE 4):
+    #   - Defender's frontline destroyed entirely (commander + army REMOVED FROM GAME).
+    #   - Attacker loses ALL army cards -> REMOVED FROM GAME (commander stays).
+    #   - Lost cards LEAVE THE GAME; they DO NOT enter the exile pile.
     lost_count = len(d_front.army) + 1
-    # Defender loses everything
+    # Defender loses everything (frontline removed; cards leave the game)
     defender.frontlines.remove(d_front)
-    # Attacker loses all army cards to exile
-    for c in a_front.army:
-        state.exile_pile.append(c)
+    # Attacker loses all army cards -> REMOVED FROM GAME (NOT to exile pile)
     a_front.army = []
     _log(state, "super_attack", attacker_id=attacker.id, defender_id=defender.id,
          attacker_front=source_fid, defender_front=target_fid, lost_count=lost_count,
