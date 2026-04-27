@@ -1,34 +1,424 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+/* App-specific styles (most layout in index.css) */
+.App { min-height: 100vh; width: 100%; }
+
+/* Menu hero */
+.menu-hero {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 700px at 50% 0%, rgba(176,141,60,0.18), transparent 65%),
+    radial-gradient(700px 500px at 80% 100%, rgba(46,111,126,0.10), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(176,141,60,0.02) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(90deg, rgba(176,141,60,0.02) 0 1px, transparent 1px 100px);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.menu-card {
+  width: 100%;
+  max-width: 720px;
+  background: rgba(16, 24, 21, 0.96);
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  padding: 48px 40px;
+  position: relative;
+  box-shadow: var(--shadow-2);
+}
+.menu-card::before, .menu-card::after {
+  content: ''; position: absolute; width: 28px; height: 28px;
+  border: 2px solid var(--brass);
+}
+.menu-card::before { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+.menu-card::after { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+
+/* Game board layout */
+.board-shell {
+  width: 100%;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+.board-main {
+  display: grid;
+  grid-template-rows: auto auto auto auto;   /* header / opponents / center+log / hand */
+  min-height: 100vh;
+  padding: 8px 14px 10px;
+  gap: 6px;
 }
 
-.App-link {
-    color: #61dafb;
+.board-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr 280px;
+  gap: 10px;
+  align-items: start;          /* paneller içeriklerine göre büyür, hizada kal */
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+@media (max-width: 1180px) {
+  .board-grid { grid-template-columns: 1fr; }
+}
+
+.opponents-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: stretch;
+  padding: 0 2px;
+}
+
+.opponent-card {
+  flex: 1;
+  background: rgba(16, 24, 21, 0.85);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.opponent-card.active { border-color: var(--brass); box-shadow: 0 0 0 1px rgba(176,141,60,0.3); }
+
+/* Sabit yükseklikli savaş günlüğü */
+.battle-log-fixed {
+  height: 360px;
+  min-height: 360px;
+  max-height: 360px;
+  overflow: hidden;            /* dış çerçeve sabit */
+}
+.battle-log-fixed-compact {
+  height: 200px;
+  min-height: 200px;
+  max-height: 200px;
+  overflow: hidden;
+}
+.battle-log-fixed .log-scroll,
+.battle-log-fixed-compact .log-scroll {
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* ==============================================
+   TAVERNA HOME (Ana Menü) — fantastik / ortaçağ
+   ============================================== */
+.tavern-hero {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 36px 16px 60px;
+  overflow: hidden;
+  background-color: #0E0A06;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Vignette + warm tint overlay for readability + atmosphere */
+.tavern-vignette {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 200, 110, 0.10), transparent 55%),
+    radial-gradient(circle, transparent 30%, rgba(0,0,0,0.55) 100%),
+    linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.35) 100%);
+}
+
+/* Title block */
+.tavern-logo-wrap {
+  position: relative;
+  margin-top: 18px;
+  text-align: center;
+  z-index: 2;
+}
+.tavern-title {
+  font-family: 'Cinzel', 'Playfair Display', 'Georgia', serif;
+  font-weight: 900;
+  font-size: clamp(64px, 11vw, 128px);
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d4af37;
+  margin: 0 auto 6px;
+  padding: 0;
+  text-shadow:
+    0 0 10px rgba(212, 175, 55, 0.85),
+    0 0 22px rgba(212, 175, 55, 0.55),
+    0 0 36px rgba(212, 175, 55, 0.35),
+    2px 4px 6px rgba(0, 0, 0, 0.85);
+  animation: trompet-glow-pulse 3s ease-in-out infinite;
+}
+@keyframes trompet-glow-pulse {
+  0%, 100% {
+    text-shadow:
+      0 0 10px rgba(212, 175, 55, 0.85),
+      0 0 22px rgba(212, 175, 55, 0.55),
+      0 0 36px rgba(212, 175, 55, 0.35),
+      2px 4px 6px rgba(0, 0, 0, 0.85);
+  }
+  50% {
+    text-shadow:
+      0 0 18px rgba(245, 200, 106, 1),
+      0 0 32px rgba(245, 200, 106, 0.85),
+      0 0 50px rgba(212, 175, 55, 0.6),
+      2px 4px 6px rgba(0, 0, 0, 0.85);
+  }
+}
+.tavern-tagline {
+  margin-top: 12px;
+  font-family: 'Cinzel', 'Spectral', serif;
+  font-size: 13px;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: #F5C86A;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.85), 0 0 14px rgba(245,200,106,0.35);
+}
+
+/* Central panel containing inputs + buttons */
+.tavern-panel {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  margin-bottom: 60px;
+  width: 100%;
+  max-width: 620px;
+  padding: 24px 30px 22px;
+  background:
+    linear-gradient(180deg, rgba(20, 13, 7, 0.78) 0%, rgba(10, 7, 4, 0.86) 100%);
+  border: 1px solid rgba(245, 200, 106, 0.4);
+  border-radius: 14px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(245, 200, 106, 0.05);
+  backdrop-filter: blur(2px);
+}
+.tavern-panel::before, .tavern-panel::after {
+  content: '';
+  position: absolute;
+  width: 22px; height: 22px;
+  border: 2px solid #B08D3C;
+  pointer-events: none;
+}
+.tavern-panel::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+.tavern-panel::after  { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+.tavern-input-wrap { margin-bottom: 16px; }
+.tavern-label {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #D9C288;
+  margin-bottom: 6px;
+}
+.tavern-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(20, 14, 8, 0.85);
+  border: 1px solid rgba(176, 141, 60, 0.55);
+  border-radius: 6px;
+  color: #F5E8C8;
+  font-family: 'Cinzel', 'Spectral', serif;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  outline: none;
+  transition: border-color 160ms, box-shadow 160ms;
+}
+.tavern-input:focus {
+  border-color: #F5C86A;
+  box-shadow: 0 0 0 2px rgba(245,200,106,0.25), 0 0 18px rgba(245,200,106,0.18);
+}
+
+/* ==== Buttons (clean themed style — no parchment background) ==== */
+.tavern-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 26px;
+  min-height: 56px;
+  font-family: 'Cinzel', 'Spectral', serif;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f5e8c8;
+  background: linear-gradient(135deg, rgba(28, 20, 12, 0.85) 0%, rgba(14, 10, 6, 0.92) 100%);
+  border: 2px solid #d4af37;
+  border-radius: 6px;
+  cursor: pointer;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.6),
+    inset 0 1px 2px rgba(255, 255, 255, 0.06);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease, background 200ms ease;
+  user-select: none;
+}
+.tavern-btn > * { position: relative; z-index: 1; }
+.tavern-btn:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(135deg, rgba(46, 33, 18, 0.92) 0%, rgba(24, 16, 9, 0.96) 100%);
+  border-color: #f5c86a;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.75),
+    0 0 22px rgba(245, 200, 106, 0.4),
+    inset 0 1px 2px rgba(255, 255, 255, 0.08);
+}
+.tavern-btn:active { transform: translateY(-1px); }
+.tavern-btn .tavern-btn-glyph {
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  color: #d4af37;
+  text-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+}
+.tavern-btn .tavern-btn-text {
+  position: relative;
+  font-size: 15px;
+}
+
+/* Primary button - bigger, animated pulse */
+.tavern-btn.primary {
+  width: 100%;
+  font-size: 17px;
+  min-height: 64px;
+  padding: 18px 28px;
+  margin-bottom: 12px;
+  letter-spacing: 0.22em;
+  animation: pulse-tavern 2.6s ease-in-out infinite;
+}
+.tavern-btn.primary .tavern-btn-text { font-size: 18px; }
+
+@keyframes pulse-tavern {
+  0%, 100% {
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.6),
+      0 0 0 0 rgba(212, 175, 55, 0);
+  }
+  50% {
+    box-shadow:
+      0 6px 14px rgba(0, 0, 0, 0.7),
+      0 0 28px rgba(212, 175, 55, 0.55);
+  }
+}
+
+/* Secondary row */
+.tavern-secondary-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.tavern-btn.secondary {
+  font-size: 12.5px;
+  padding: 11px 12px;
+  min-height: 50px;
+  letter-spacing: 0.16em;
+}
+.tavern-btn.secondary .tavern-btn-text { font-size: 12.5px; }
+
+/* Footer line */
+.tavern-footer {
+  text-align: center;
+  font-family: 'IBM Plex Mono', monospace;
+  color: rgba(245,200,106,0.7);
+  font-size: 10.5px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+@media (max-width: 720px) {
+  .tavern-secondary-row { grid-template-columns: 1fr 1fr; }
+  .tavern-logo { max-width: 260px; }
+}
+
+/* Attack notification (center-screen, 2 lines: attack info + card change) */
+.attack-notif-stack {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  pointer-events: none;
+}
+.attack-notif {
+  min-width: 460px;
+  max-width: 92vw;
+  padding: 25px 35px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  border: 2px solid #d4af37;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 24px rgba(212, 175, 55, 0.35);
+  text-align: center;
+  font-family: 'Cinzel', 'Spectral', serif;
+  backdrop-filter: blur(4px);
+  line-height: 1.6;
+}
+.attack-notif.super {
+  border-color: #ff6a3d;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78), 0 0 30px rgba(255, 106, 61, 0.55);
+}
+.attack-notif-kind {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #f5c86a;
+  margin-bottom: 10px;
+}
+.attack-notif.super .attack-notif-kind { color: #ffae8a; }
+.attack-notif-info {
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 8px;
+}
+.attack-notif-attacker, .attack-notif-target { color: #ffe9b3; }
+.attack-notif-cmd { color: #ffffff; }
+.attack-notif-sep { color: #d9c288; padding: 0 2px; }
+.attack-notif-arrow { color: #d4af37; padding: 0 8px; }
+.attack-notif-change {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.attack-notif-change.win  { color: #4CAF50; }
+.attack-notif-change.lose { color: #F44336; }
+
+@media (max-width: 768px) {
+  .attack-notif { min-width: 0; width: 90vw; padding: 18px 20px; }
+  .attack-notif-info { font-size: 18px; }
+  .attack-notif-change { font-size: 16px; }
+}
+
+/* End screen */
+.end-overlay {
+  position: fixed; inset: 0;
+  background: rgba(8, 12, 10, 0.85);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 60;
+  backdrop-filter: blur(6px);
+}
+.end-card {
+  background: var(--panel);
+  border: 1px solid var(--brass);
+  border-radius: 18px;
+  padding: 36px 44px;
+  max-width: 520px;
+  width: calc(100% - 32px);
+  text-align: center;
+  box-shadow: var(--shadow-2);
+  position: relative;
 }
